@@ -1,0 +1,61 @@
+// Regex to find emails in page text
+const emailRegex = /[a-zA-Z0-9._%+\-]+@[a-zA-Z0-9.\-]+\.[a-zA-Z]{2,}/g;
+
+// Run on page load
+function detectEmails() {
+  const text = document.body.innerText;
+  const found = [...new Set(text.match(emailRegex) || [])];
+
+  // Filter noise
+  const noise = ["noreply", "no-reply", "support", "info", "admin", "contact", "help"];
+  const filtered = found.filter(e => !noise.includes(e.split("@")[0].toLowerCase()));
+
+  if (filtered.length > 0) {
+    if (typeof chrome !== 'undefined' && chrome.storage && chrome.storage.local) {
+      chrome.storage.local.set({
+        detectedEmail: filtered[0],   // best candidate
+        detectedEmails: filtered,     // all found
+        detectedSource: window.location.hostname,
+        detectedUrl: window.location.href
+      });
+    }
+  }
+}
+
+detectEmails();
+
+// Also listen for page changes (LinkedIn is SPA)
+const observer = new MutationObserver(detectEmails);
+observer.observe(document.body, { childList: true, subtree: true });
+// Wrap everything in try-catch so LinkedIn errors don't bleed in
+try {
+  const emailRegex = /[a-zA-Z0-9._%+\-]+@[a-zA-Z0-9.\-]+\.[a-zA-Z]{2,}/g;
+  
+  function detectEmails() {
+    const text = document.body.innerText;
+    const found = [...new Set(text.match(emailRegex) || [])];
+    const noise = ["noreply", "no-reply", "support", "info", "admin", "contact"];
+    const filtered = found.filter(e => 
+      !noise.includes(e.split("@")[0].toLowerCase())
+    );
+
+    if (filtered.length > 0) {
+      chrome.storage.local.set({
+        detectedEmail: filtered[0],
+        detectedEmails: filtered,
+        detectedSource: window.location.hostname,
+        detectedUrl: window.location.href
+      });
+      console.log("[Bankie] Emails detected:", filtered); // your own log
+    }
+  }
+
+  detectEmails();
+
+  // Watch for LinkedIn SPA navigation
+  const observer = new MutationObserver(detectEmails);
+  observer.observe(document.body, { childList: true, subtree: true });
+
+} catch (err) {
+  console.error("[Bankie] content script error:", err);
+}

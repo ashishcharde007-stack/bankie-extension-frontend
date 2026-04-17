@@ -1,0 +1,10 @@
+{
+  "name": "Bankie Email Extension",
+  "description": "Send emails with resume directly from LinkedIn and job platforms",
+  "requestFramePermissions": [
+    "identity",
+    "storage",
+    "activeTab",
+    "scripting"
+  ]
+}
